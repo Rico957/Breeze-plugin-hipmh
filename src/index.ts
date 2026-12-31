@@ -719,7 +719,7 @@ async function getSettingsBundle(): Promise<SettingsBundleContract> {
           fields: [
             {
               key: "image.line",
-              kind: "select" as const,
+              kind: "choice" as const,
               label: "圖片線路（閱讀圖片載入失敗時可切換）",
               options: [
                 { label: "線路 1（預設）", value: "line1" },
@@ -749,14 +749,14 @@ async function getCapabilitiesBundle(): Promise<CapabilitiesBundleContract> {
 async function onAdultChanged(
   payload: SettingChangedPayload<boolean> = { extern: {}, key: "", value: false },
 ): Promise<Record<string, unknown>> {
-  await pluginConfig.save(payload.key, JSON.stringify({ value: payload.value }));
+  await pluginConfig.save(payload.key, String(payload.value));
   return {};
 }
 
 async function onLineChanged(
   payload: SettingChangedPayload<string> = { extern: {}, key: "", value: "" },
 ): Promise<Record<string, unknown>> {
-  await pluginConfig.save(payload.key, JSON.stringify({ value: payload.value }));
+  await pluginConfig.save(payload.key, String(payload.value ?? ""));
   return {};
 }
 

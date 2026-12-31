@@ -344,11 +344,20 @@ export function toComicItem(raw: ApiMangaItem): ComicListItem {
 // 設定（pluginConfig，讀取失敗時用預設值）
 // ---------------------------------------------------------------------------
 
+// pluginConfig.load 回傳 {ok, value} 信封；舊版存的是 {value: ...} 物件，兩種都解。
+async function loadConfigValue(key: string): Promise<unknown> {
+  const raw = await pluginConfig.load(key, "");
+  if (!raw) return undefined;
+  let value: unknown = JSON.parse(raw).value;
+  if (value && typeof value === "object") {
+    value = (value as Record<string, unknown>).value;
+  }
+  return value;
+}
+
 export async function loadAdultAllowed(): Promise<boolean> {
   try {
-    const raw = await pluginConfig.load("content.adult", "");
-    if (!raw) return false;
-    return JSON.parse(raw).value === true;
+    return (await loadConfigValue("content.adult")) === true;
   } catch {
     return false;
   }
@@ -356,10 +365,7 @@ export async function loadAdultAllowed(): Promise<boolean> {
 
 export async function loadImageLine(): Promise<"line1" | "line2"> {
   try {
-    const raw = await pluginConfig.load("image.line", "");
-    if (!raw) return "line1";
-    const value = JSON.parse(raw).value;
-    return value === "line2" ? "line2" : "line1";
+    return (await loadConfigValue("image.line")) === "line2" ? "line2" : "line1";
   } catch {
     return "line1";
   }
